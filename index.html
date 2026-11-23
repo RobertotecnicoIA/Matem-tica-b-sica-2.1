@@ -218,7 +218,7 @@
     </main>
   </div>
 
-  <!-- Botão Flutuante e Chat do Agente Tutor de IA (OpenAI / ChatGPT) -->
+  <!-- Botão Flutuante e Chat do Agente Tutor de IA -->
   <button id="ai-tutor-fab" class="ai-fab no-print" type="button" aria-label="Abrir Tutor Virtual de IA">
     <i data-lucide="bot"></i>
     <span>Tutor IA</span>
@@ -229,35 +229,16 @@
       <div class="ai-panel__title">
         <i data-lucide="sparkles"></i>
         <div>
-          <strong>Tutor IA • ChatGPT</strong>
+          <strong>Tutor IA • Matemática</strong>
           <small id="ai-context-badge">Módulo 01</small>
         </div>
       </div>
       <div class="ai-panel__header-actions">
-        <button id="ai-settings-toggle" type="button" title="Configurar chave da OpenAI e modelo">
-          <i data-lucide="key-round"></i>
-        </button>
         <button id="ai-clear-btn" type="button" title="Limpar conversa">
           <i data-lucide="trash-2"></i>
         </button>
         <button id="ai-close-btn" type="button" aria-label="Fechar chat">✕</button>
       </div>
-    </div>
-
-    <!-- Configuração da Chave da OpenAI e Modelo (salva localmente no navegador) -->
-    <div id="ai-key-box" class="ai-key-box" hidden>
-      <label for="ai-api-key-input">Chave da API OpenAI (sk-...):</label>
-      <div class="ai-key-box__row">
-        <input type="password" id="ai-api-key-input" placeholder="Cole sua chave sk-... aqui" />
-        <button id="ai-save-key-btn" type="button">Salvar</button>
-      </div>
-      <label for="ai-model-select" style="margin-top:6px;">Modelo ChatGPT:</label>
-      <select id="ai-model-select" class="ava-select" style="width:100%; margin-bottom:4px;">
-        <option value="gpt-4o-mini" selected>gpt-4o-mini (Rápido e econômico)</option>
-        <option value="gpt-4.1-mini">gpt-4.1-mini</option>
-        <option value="gpt-4o">gpt-4o</option>
-      </select>
-      <small>Configurações salvas apenas no seu navegador (localStorage).</small>
     </div>
 
     <!-- Mensagens do Chat -->
