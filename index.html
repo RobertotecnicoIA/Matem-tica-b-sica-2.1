@@ -224,7 +224,7 @@
       <i data-lucide="accessibility"></i>
     </button>
     <button id="a11y-reader-btn" class="a11y-dock__btn" type="button" title="Assistente de Leitura / Ampliar Fonte">
-      <i data-lucide="hand-metal"></i>
+      <i data-lucide="type"></i>
     </button>
   </div>
 
@@ -402,6 +402,18 @@
       </div>
     </div>
   </dialog>
+
+  <!-- Widget Oficial VLibras (Acessibilidade em Língua Brasileira de Sinais) -->
+  <div vw class="enabled no-print">
+    <div vw-access-button class="active"></div>
+    <div vw-plugin-wrapper>
+      <div class="vw-plugin-top-wrapper"></div>
+    </div>
+  </div>
+  <script src="https://vlibras.gov.br/app/vlibras-plugin.js"></script>
+  <script>
+    new window.VLibras.Widget('https://vlibras.gov.br/app');
+  </script>
 
   <script>lucide.createIcons();</script>
   <script src="script.js"></script>
