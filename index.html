@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AVA — Ambiente Virtual de Matemática Básica</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Barra Superior Institucional -->
+  <header class="ava-topbar">
+    <div class="ava-topbar__left">
+      <button id="sidebar-toggle" class="ava-hamburger" type="button" aria-label="Recolher ou expandir menu">
+        <i data-lucide="menu"></i>
+      </button>
+      
+      <div class="ava-brand">
+        <div class="ava-brand__logo">∑</div>
+        <div class="ava-brand__info">
+          <span class="ava-brand__sub">Portal Educacional</span>
+          <strong class="ava-brand__name">Matemática Básica</strong>
+        </div>
+        <span class="ava-divider-v"></span>
+        <span class="ava-system-title">AVA</span>
+      </div>
+    </div>
+
+    <!-- Busca Rápida no Topo -->
+    <div class="ava-search">
+      <i data-lucide="search" class="ava-search__icon"></i>
+      <input type="search" id="search-input" placeholder="Buscar assunto de matemática..." aria-label="Buscar assunto" />
+    </div>
+
+    <!-- Ícones de Usuário e Progresso -->
+    <div class="ava-topbar__right">
+      <div class="ava-streak" title="Sequência de acertos">
+        <i data-lucide="flame"></i>
+        <span id="streak-count">0</span>
+      </div>
+
+      <button class="ava-icon-btn" type="button" title="Notificações">
+        <i data-lucide="bell"></i>
+        <span class="ava-badge-dot"></span>
+      </button>
+
+      <div class="ava-user-profile" title="Progresso do Aluno">
+        <div class="ava-avatar">
+          <i data-lucide="user"></i>
+        </div>
+        <span id="progress-percent" class="ava-user-progress">0%</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Corpo Principal com Sidebar Azul-Petróleo -->
+  <div class="ava-wrapper" id="ava-wrapper">
+    <aside class="ava-sidebar" id="ava-sidebar">
+      <nav class="ava-nav" aria-label="Navegação do AVA">
+        <button class="ava-nav__item" id="nav-home-btn" type="button">
+          <i data-lucide="gauge"></i>
+          <span>Painel de Progresso</span>
+        </button>
+        <button class="ava-nav__item ava-nav__item--active" type="button">
+          <i data-lucide="home"></i>
+          <span>Página inicial do curso</span>
+        </button>
+        <button class="ava-nav__item" id="nav-practice-btn" type="button">
+          <i data-lucide="calculator"></i>
+          <span>Banco de exercícios</span>
+        </button>
+
+        <div class="ava-nav__section">
+          <div class="ava-nav__section-title">
+            <i data-lucide="graduation-cap"></i>
+            <span>Assuntos de Matemática</span>
+          </div>
+          <!-- Lista dinâmica dos 6 módulos -->
+          <div id="lesson-list" class="ava-lesson-menu"></div>
+        </div>
+
+        <button class="ava-nav__item ava-nav__item--footer" id="reset-progress-btn" type="button">
+          <i data-lucide="settings"></i>
+          <span>Resetar progresso</span>
+        </button>
+      </nav>
+    </aside>
+
+    <!-- Área Central de Conteúdo -->
+    <main class="ava-main">
+      <!-- Banner Hero estilo AVA -->
+      <section class="ava-banner" aria-label="Destaque do Ambiente Virtual">
+        <div class="ava-banner__shapes" aria-hidden="true">
+          <span class="shape shape--yellow-lg"></span>
+          <span class="shape shape--green-sm"></span>
+          <span class="shape shape--blue-corner"></span>
+        </div>
+
+        <div class="ava-banner__content">
+          <p class="ava-banner__kicker">AMBIENTE VIRTUAL</p>
+          <div class="ava-banner__highlight">DE APRENDIZAGEM</div>
+          <p class="ava-banner__desc">Trilha completa de Matemática Básica com teoria, exemplos e simulador.</p>
+        </div>
+
+        <!-- Ilustração Vetorial Educacional -->
+        <div class="ava-banner__illustration" aria-hidden="true">
+          <div class="illus-monitor">
+            <div class="illus-screen">
+              <div class="illus-cert">∑ f(x)</div>
+              <div class="illus-medal"></div>
+            </div>
+          </div>
+          <div class="illus-books">
+            <div class="book book--green"></div>
+            <div class="book book--yellow"></div>
+          </div>
+          <div class="illus-notebook">
+            <span></span><span></span><span></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Cabeçalho Institucional da Disciplina -->
+      <section class="ava-course-header">
+        <div>
+          <h1 class="ava-course-header__title">Ensino a Distância - Matemática Básica</h1>
+          <p class="ava-course-header__sub" id="progress-text">0 de 6 assuntos concluídos</p>
+        </div>
+        <div class="ava-course-header__actions">
+          <button id="open-cert-btn" class="ava-btn ava-btn--gold" type="button" hidden>
+            <i data-lucide="award"></i> Emitir Certificado
+          </button>
+          <div class="ava-progress-pill">
+            <div class="ava-progress-track">
+              <div id="progress-fill" class="ava-progress-fill"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Cartão do Assunto Ativo -->
+      <article id="lesson-card" class="ava-card">
+        <div class="ava-card__top">
+          <span id="lesson-tag" class="ava-tag">Módulo 01</span>
+          <span id="breadcrumb-topic" class="ava-breadcrumb">Expressões Numéricas</span>
+        </div>
+
+        <h2 id="lesson-title" class="ava-card__title">Carregando assunto...</h2>
+        <p id="lesson-lead" class="ava-card__lead"></p>
+
+        <!-- Conteúdo Teórico e Exemplos -->
+        <div id="lesson-body" class="ava-prose"></div>
+
+        <hr class="ava-divider" />
+
+        <!-- Quiz de Fixação -->
+        <section class="ava-section">
+          <h3 class="ava-section__title">
+            <i data-lucide="check-square"></i> Atividade Avaliativa do Assunto
+          </h3>
+          <p id="quiz-question" class="ava-quiz__question"></p>
+          <div id="quiz-options" class="ava-quiz__options"></div>
+          <div id="quiz-feedback" class="ava-feedback" role="status"></div>
+        </section>
+
+        <hr class="ava-divider" />
+
+        <!-- Laboratório de Treino Ilimitado -->
+        <section id="practice-section" class="ava-section">
+          <div class="ava-practice__header">
+            <h3 class="ava-section__title">
+              <i data-lucide="cpu"></i> Simulador de Exercícios Práticos
+            </h3>
+            <div class="ava-practice__controls">
+              <select id="gen-difficulty" class="ava-select" aria-label="Dificuldade">
+                <option value="easy">Nível Básico</option>
+                <option value="medium" selected>Nível Intermediário</option>
+                <option value="hard">Nível Avançado</option>
+              </select>
+              <button id="gen-exercise-btn" class="ava-btn ava-btn--secondary" type="button">
+                <i data-lucide="refresh-cw"></i> Nova questão
+              </button>
+            </div>
+          </div>
+
+          <div class="ava-practice__box">
+            <p id="gen-prompt" class="ava-practice__prompt math-font"></p>
+            <form id="gen-form" class="ava-practice__form">
+              <input
+                id="gen-input"
+                class="ava-input math-font"
+                type="number"
+                step="any"
+                placeholder="Digite sua resposta..."
+                required
+              />
+              <button class="ava-btn ava-btn--primary" type="submit">Enviar resposta</button>
+            </form>
+          </div>
+          <div id="gen-feedback" class="ava-feedback" role="status"></div>
+        </section>
+
+        <!-- Navegação entre Módulos -->
+        <footer class="ava-card__footer">
+          <button id="prev-btn" class="ava-btn ava-btn--secondary" type="button">
+            <i data-lucide="arrow-left"></i> Assunto anterior
+          </button>
+          <button id="next-btn" class="ava-btn ava-btn--primary" type="button">
+            Próximo assunto <i data-lucide="arrow-right"></i>
+          </button>
+        </footer>
+      </article>
+    </main>
+  </div>
+
+  <!-- Widgets Flutuantes de Acessibilidade na Borda Direita -->
+  <div class="a11y-dock no-print" aria-label="Ferramentas de Acessibilidade">
+    <button id="a11y-contrast-btn" class="a11y-dock__btn" type="button" title="Alternar Alto Contraste / Tema Escuro">
+      <i data-lucide="accessibility"></i>
+    </button>
+    <button id="a11y-reader-btn" class="a11y-dock__btn" type="button" title="Assistente de Leitura / Ampliar Fonte">
+      <i data-lucide="hand-metal"></i>
+    </button>
+  </div>
+
+  <!-- Painel Flutuante de Acessibilidade -->
+  <aside id="assistant-widget" class="assistant-widget no-print" hidden>
+    <div class="assistant-widget__header">
+      <span>Guia de Acessibilidade</span>
+      <button id="close-assistant-btn" type="button" aria-label="Fechar">✕</button>
+    </div>
+    <div class="assistant-widget__body">
+      <p>Ajuste o tamanho do texto para facilitar a leitura dos conteúdos matemáticos:</p>
+      <div class="assistant-widget__actions">
+        <button id="font-decrease" type="button">A-</button>
+        <button id="font-reset" type="button">100%</button>
+        <button id="font-increase" type="button">A+</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Botão Flutuante e Chat do Agente Tutor de IA -->
+  <button id="ai-tutor-fab" class="ai-fab no-print" type="button" aria-label="Abrir Tutor Virtual de IA">
+    <i data-lucide="bot"></i>
+    <span>Tutor IA</span>
+  </button>
+
+  <section id="ai-tutor-panel" class="ai-panel no-print" aria-label="Tutor Virtual de Matemática" hidden>
+    <div class="ai-panel__header">
+      <div class="ai-panel__title">
+        <i data-lucide="sparkles"></i>
+        <div>
+          <strong>Tutor IA • Matemática</strong>
+          <small id="ai-context-badge">Módulo 01</small>
+        </div>
+      </div>
+      <div class="ai-panel__header-actions">
+        <button id="ai-settings-toggle" type="button" title="Configurar chave de API">
+          <i data-lucide="key-round"></i>
+        </button>
+        <button id="ai-clear-btn" type="button" title="Limpar conversa">
+          <i data-lucide="trash-2"></i>
+        </button>
+        <button id="ai-close-btn" type="button" aria-label="Fechar chat">✕</button>
+      </div>
+    </div>
+
+    <!-- Configuração da Chave da API (salva localmente no navegador) -->
+    <div id="ai-key-box" class="ai-key-box" hidden>
+      <label for="ai-api-key-input">Chave da Gemini API (Google AI Studio):</label>
+      <div class="ai-key-box__row">
+        <input type="password" id="ai-api-key-input" placeholder="Cole sua API Key aqui..." />
+        <button id="ai-save-key-btn" type="button">Salvar</button>
+      </div>
+      <small>Armazenada apenas no seu navegador (localStorage).</small>
+    </div>
+
+    <!-- Mensagens do Chat -->
+    <div id="ai-messages" class="ai-messages"></div>
+
+    <!-- Atalhos Rápidos Contextuais -->
+    <div class="ai-quick-prompts">
+      <button type="button" data-prompt="Resuma os pontos principais deste módulo em 3 tópicos simples.">Resumir aula</button>
+      <button type="button" data-prompt="Me dê uma dica passo a passo de como resolver o exercício atual do simulador, sem dar o resultado final.">Dica do simulador</button>
+      <button type="button" data-prompt="Crie mais um exemplo resolvido parecido com o deste assunto.">Outro exemplo</button>
+    </div>
+
+    <!-- Envio de Pergunta -->
+    <form id="ai-form" class="ai-form">
+      <input
+        type="text"
+        id="ai-input"
+        placeholder="Tire uma dúvida sobre a aula..."
+        autocomplete="off"
+        required
+      />
+      <button type="submit" id="ai-send-btn" aria-label="Enviar mensagem">
+        <i data-lucide="send"></i>
+      </button>
+    </form>
+  </section>
+
+  <!-- Modal de Emissão de Certificado (2 Páginas em Paisagem) -->
+  <dialog id="completion-modal" class="ava-modal ava-modal--cert">
+    <div class="ava-modal__content">
+      <div class="cert-form-bar no-print">
+        <label for="student-name-input"><strong>Nome completo para o certificado:</strong></label>
+        <div class="cert-form-bar__row">
+          <input
+            type="text"
+            id="student-name-input"
+            class="ava-input"
+            placeholder="Ex.: Maria Oliveira Santos"
+            maxlength="60"
+          />
+          <button id="update-cert-name-btn" class="ava-btn ava-btn--secondary" type="button">Atualizar nome</button>
+        </div>
+      </div>
+
+      <!-- Documento do Certificado (2 Páginas em Paisagem) -->
+      <div id="certificate-sheet" class="cert-document">
+        <!-- PÁGINA 1: Frente do Certificado -->
+        <div class="cert-sheet cert-page">
+          <div class="cert-sheet__border">
+            <div class="cert-sheet__header">
+              <span class="cert-sheet__logo">∑</span>
+              <div>
+                <p class="cert-sheet__inst">PORTAL EDUCACIONAL • AVA</p>
+                <h2 class="cert-sheet__title">CERTIFICADO DE CONCLUSÃO</h2>
+              </div>
+            </div>
+
+            <p class="cert-sheet__text">Certificamos que</p>
+            <p id="cert-student-name" class="cert-sheet__student">Estudante do AVA</p>
+            <p class="cert-sheet__text">
+              concluiu com êxito todas as etapas avaliativas da trilha de formação em
+              <strong>Matemática Básica</strong> no Ambiente Virtual de Aprendizagem,
+              com carga horária total de <strong>20 horas</strong>.
+            </p>
+
+            <div class="cert-sheet__footer">
+              <div class="cert-sheet__meta">
+                <span>Emitido em: <strong id="cert-date">--/--/----</strong></span>
+                <span>Código de validação: <strong id="cert-code" class="math-font">AVA-0000</strong></span>
+              </div>
+              <div class="cert-sheet__sign">
+                <div class="cert-sheet__line"></div>
+                <span>Coordenação Acadêmica — AVA</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PÁGINA 2: Verso / Grade Curricular do Curso -->
+        <div class="cert-sheet cert-page cert-page--back">
+          <div class="cert-sheet__border cert-sheet__border--back">
+            <div class="cert-back__header">
+              <h3 class="cert-back__title">GRADE CURRICULAR E EMENTA DO CURSO</h3>
+              <span class="cert-back__sub">Matemática Básica • Carga Horária: 20h</span>
+            </div>
+
+            <table class="cert-syllabus-table">
+              <thead>
+                <tr>
+                  <th>Módulo</th>
+                  <th>Componente Curricular</th>
+                  <th>Conteúdo Programático</th>
+                  <th>CH</th>
+                </tr>
+              </thead>
+              <tbody id="cert-syllabus-body"></tbody>
+            </table>
+
+            <div class="cert-sheet__footer cert-sheet__footer--back">
+              <div class="cert-sheet__meta">
+                <span>Concluinte: <strong id="cert-student-name-back">Estudante do AVA</strong></span>
+                <span>Registro: <strong id="cert-code-back" class="math-font">AVA-0000</strong></span>
+              </div>
+              <span>Situação: <strong>APROVADO (100% concluído)</strong></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="cert-modal-actions no-print">
+        <button id="print-cert-btn" class="ava-btn ava-btn--primary" type="button">
+          <i data-lucide="printer"></i> Imprimir / Salvar PDF (2 Páginas)
+        </button>
+        <button id="close-modal-btn" class="ava-btn ava-btn--secondary" type="button">Fechar</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script>lucide.createIcons();</script>
+  <script src="script.js"></script>
+</body>
+</html>
