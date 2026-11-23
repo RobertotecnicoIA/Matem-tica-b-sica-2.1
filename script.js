@@ -5,7 +5,7 @@ const STORAGE_KEYS = {
   STUDENT_NAME: "ava_mat_basica_student_v1",
   CERT_CODE: "ava_mat_basica_cert_code_v1",
   GEMINI_KEY: "ava_mat_basica_gemini_key_v1",
-  GEMINI_MODEL: "ava_mat_basica_gemini_model_v1"
+  GEMINI_MODEL: "ava_mat_basica_gemini_model_v2"
 };
 
 const lessons = [
@@ -162,7 +162,7 @@ const state = {
   studentName: localStorage.getItem(STORAGE_KEYS.STUDENT_NAME) || "",
   certCode: localStorage.getItem(STORAGE_KEYS.CERT_CODE) || "",
   geminiKey: localStorage.getItem(STORAGE_KEYS.GEMINI_KEY) || "",
-  geminiModel: localStorage.getItem(STORAGE_KEYS.GEMINI_MODEL) || "gemini-2.5-flash",
+  geminiModel: localStorage.getItem(STORAGE_KEYS.GEMINI_MODEL) || "gemini-3.8-flash",
   aiHistory: [],
   currentExercise: null,
   exerciseSolved: false,
@@ -368,7 +368,7 @@ function generateAndRenderExercise(focus = false) {
 }
 
 /* =========================================
-   AGENTE TUTOR DE IA (CONTEXTUAL AO AVA)
+   AGENTE TUTOR DE IA (GEMINI 3.8 FLASH)
    ========================================= */
 function formatAiText(text) {
   return text
@@ -393,7 +393,7 @@ function initAiTutorWelcome() {
   const lesson = lessons[state.currentIndex];
   appendAiMessage(
     "bot",
-    `Olá! Sou seu Tutor de Matemática do AVA (${state.geminiModel}). Estou acompanhando o assunto **${lesson.title.split(":")[0]}**. Como posso ajudar?`
+    `Olá! Sou seu Tutor de Matemática do AVA (**${state.geminiModel}**). Estou acompanhando o assunto **${lesson.title.split(":")[0]}**. Como posso ajudar?`
   );
   if (!state.geminiKey) {
     dom.aiApiKeyInput.value = "";
@@ -456,7 +456,7 @@ Diretrizes pedagógicas:
     state.aiHistory.push({ role: "model", parts: [{ text: reply }] });
   } catch (err) {
     loadingBubble.classList.remove("ai-msg--loading");
-    loadingBubble.innerHTML = `<strong>Erro ao conectar com o Tutor IA (${state.geminiModel}):</strong> ${formatAiText(err.message)}. Você pode trocar o modelo (ex.: <strong>gemini-2.5-flash-lite</strong>) ou verificar sua chave no ícone de chave acima.`;
+    loadingBubble.innerHTML = `<strong>Erro ao conectar com o Tutor IA (${state.geminiModel}):</strong> ${formatAiText(err.message)}. Verifique sua chave ou modelo no ícone de chave acima.`;
     state.aiHistory.pop();
   } finally {
     dom.aiSendBtn.disabled = false;
