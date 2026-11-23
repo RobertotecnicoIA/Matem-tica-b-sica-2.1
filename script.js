@@ -4,8 +4,8 @@ const STORAGE_KEYS = {
   THEME: "ava_mat_basica_theme_v1",
   STUDENT_NAME: "ava_mat_basica_student_v1",
   CERT_CODE: "ava_mat_basica_cert_code_v1",
-  GEMINI_KEY: "ava_mat_basica_gemini_key_v1",
-  GEMINI_MODEL: "ava_mat_basica_gemini_model_v2"
+  OPENAI_KEY: "ava_mat_basica_openai_key_v1",
+  OPENAI_MODEL: "ava_mat_basica_openai_model_v1"
 };
 
 const lessons = [
@@ -161,8 +161,8 @@ const state = {
   streak: Number(localStorage.getItem(STORAGE_KEYS.STREAK) || 0),
   studentName: localStorage.getItem(STORAGE_KEYS.STUDENT_NAME) || "",
   certCode: localStorage.getItem(STORAGE_KEYS.CERT_CODE) || "",
-  geminiKey: localStorage.getItem(STORAGE_KEYS.GEMINI_KEY) || "",
-  geminiModel: localStorage.getItem(STORAGE_KEYS.GEMINI_MODEL) || "gemini-3.8-flash",
+  openaiKey: localStorage.getItem(STORAGE_KEYS.OPENAI_KEY) || "",
+  openaiModel: localStorage.getItem(STORAGE_KEYS.OPENAI_MODEL) || "gpt-4o-mini",
   aiHistory: [],
   currentExercise: null,
   exerciseSolved: false
@@ -332,7 +332,7 @@ function generateAndRenderExercise(focus = false) {
 }
 
 /* =========================================
-   AGENTE TUTOR DE IA (GEMINI 3.8 FLASH)
+   AGENTE TUTOR DE IA (OPENAI / CHATGPT)
    ========================================= */
 function formatAiText(text) {
   return text
@@ -357,20 +357,20 @@ function initAiTutorWelcome() {
   const lesson = lessons[state.currentIndex];
   appendAiMessage(
     "bot",
-    `Olá! Sou seu Tutor de Matemática do AVA (**${state.geminiModel}**). Estou acompanhando o assunto **${lesson.title.split(":")[0]}**. Como posso ajudar?`
+    `Olá! Sou seu Tutor de Matemática do AVA (**${state.openaiModel}**). Estou acompanhando o assunto **${lesson.title.split(":")[0]}**. Como posso ajudar?`
   );
-  if (!state.geminiKey) {
+  if (!state.openaiKey) {
     dom.aiApiKeyInput.value = "";
-    dom.aiModelSelect.value = state.geminiModel;
+    dom.aiModelSelect.value = state.openaiModel;
     dom.aiKeyBox.hidden = false;
   }
 }
 
 async function askAiTutor(userQuestion) {
-  if (!state.geminiKey) {
-    dom.aiModelSelect.value = state.geminiModel;
+  if (!state.openaiKey) {
+    dom.aiModelSelect.value = state.openaiModel;
     dom.aiKeyBox.hidden = false;
-    appendAiMessage("bot", "Para ativar as respostas da IA, cole sua **Chave da Gemini API** no campo acima e clique em **Salvar**.");
+    appendAiMessage("bot", "Para ativar as respostas da IA, cole sua **Chave da API OpenAI (sk-...)** no campo acima e clique em **Salvar**.");
     return;
   }
 
@@ -391,36 +391,40 @@ Diretrizes pedagógicas:
   `.trim();
 
   appendAiMessage("user", userQuestion);
-  state.aiHistory.push({ role: "user", parts: [{ text: userQuestion }] });
+  state.aiHistory.push({ role: "user", content: userQuestion });
 
   const loadingBubble = appendAiMessage("bot", "Analisando sua dúvida...", true);
   dom.aiSendBtn.disabled = true;
 
   try {
-    const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(state.geminiModel)}:generateContent?key=${encodeURIComponent(state.geminiKey)}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: systemPrompt }] },
-          contents: state.aiHistory.slice(-8)
-        })
-      }
-    );
+    const response = await fetch("https://api.openai.com/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${state.openaiKey}`
+      },
+      body: JSON.stringify({
+        model: state.openaiModel,
+        messages: [
+          { role: "system", content: systemPrompt },
+          ...state.aiHistory.slice(-8)
+        ],
+        temperature: 0.4
+      })
+    });
 
     const data = await response.json();
     if (!response.ok) {
-      throw new Error(data.error?.message || "Falha ao consultar a API.");
+      throw new Error(data.error?.message || `Erro HTTP ${response.status}`);
     }
 
-    const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || "Não consegui formular uma resposta agora.";
+    const reply = data.choices?.[0]?.message?.content || "Não consegui formular uma resposta agora.";
     loadingBubble.classList.remove("ai-msg--loading");
     loadingBubble.innerHTML = formatAiText(reply);
-    state.aiHistory.push({ role: "model", parts: [{ text: reply }] });
+    state.aiHistory.push({ role: "assistant", content: reply });
   } catch (err) {
     loadingBubble.classList.remove("ai-msg--loading");
-    loadingBubble.innerHTML = `<strong>Erro ao conectar com o Tutor IA (${state.geminiModel}):</strong> ${formatAiText(err.message)}. Verifique sua chave ou modelo no ícone de chave acima.`;
+    loadingBubble.innerHTML = `<strong>Erro ao conectar com o ChatGPT (${state.openaiModel}):</strong> ${formatAiText(err.message)}. Verifique sua chave da OpenAI no ícone de chave acima.`;
     state.aiHistory.pop();
   } finally {
     dom.aiSendBtn.disabled = false;
@@ -443,22 +447,22 @@ dom.aiCloseBtn.addEventListener("click", () => {
 dom.aiSettingsToggle.addEventListener("click", () => {
   dom.aiKeyBox.hidden = !dom.aiKeyBox.hidden;
   if (!dom.aiKeyBox.hidden) {
-    dom.aiApiKeyInput.value = state.geminiKey;
-    dom.aiModelSelect.value = state.geminiModel;
+    dom.aiApiKeyInput.value = state.openaiKey;
+    dom.aiModelSelect.value = state.openaiModel;
     dom.aiApiKeyInput.focus();
   }
 });
 
 dom.aiSaveKeyBtn.addEventListener("click", () => {
-  state.geminiKey = dom.aiApiKeyInput.value.trim();
-  state.geminiModel = dom.aiModelSelect.value;
-  localStorage.setItem(STORAGE_KEYS.GEMINI_KEY, state.geminiKey);
-  localStorage.setItem(STORAGE_KEYS.GEMINI_MODEL, state.geminiModel);
+  state.openaiKey = dom.aiApiKeyInput.value.trim();
+  state.openaiModel = dom.aiModelSelect.value;
+  localStorage.setItem(STORAGE_KEYS.OPENAI_KEY, state.openaiKey);
+  localStorage.setItem(STORAGE_KEYS.OPENAI_MODEL, state.openaiModel);
   dom.aiKeyBox.hidden = true;
   appendAiMessage(
     "bot",
-    state.geminiKey
-      ? `Configuração salva! Usando o modelo **${state.geminiModel}**. Pode enviar sua dúvida.`
+    state.openaiKey
+      ? `Configuração salva! Usando o modelo **${state.openaiModel}** da OpenAI. Pode enviar sua dúvida.`
       : "Chave removida."
   );
 });
