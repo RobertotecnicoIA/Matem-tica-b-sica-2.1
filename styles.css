@@ -985,8 +985,8 @@ body {
    ========================================= */
 .ai-fab {
   position: fixed;
-  right: 30px;
-  top: 72px;
+  right: 50px;
+  top: 92px;
   z-index: 70;
   display: inline-flex;
   align-items: center;
