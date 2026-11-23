@@ -4,7 +4,8 @@ const STORAGE_KEYS = {
   THEME: "ava_mat_basica_theme_v1",
   STUDENT_NAME: "ava_mat_basica_student_v1",
   CERT_CODE: "ava_mat_basica_cert_code_v1",
-  GEMINI_KEY: "ava_mat_basica_gemini_key_v1"
+  GEMINI_KEY: "ava_mat_basica_gemini_key_v1",
+  GEMINI_MODEL: "ava_mat_basica_gemini_model_v1"
 };
 
 const lessons = [
@@ -161,6 +162,7 @@ const state = {
   studentName: localStorage.getItem(STORAGE_KEYS.STUDENT_NAME) || "",
   certCode: localStorage.getItem(STORAGE_KEYS.CERT_CODE) || "",
   geminiKey: localStorage.getItem(STORAGE_KEYS.GEMINI_KEY) || "",
+  geminiModel: localStorage.getItem(STORAGE_KEYS.GEMINI_MODEL) || "gemini-2.5-flash",
   aiHistory: [],
   currentExercise: null,
   exerciseSolved: false,
@@ -212,6 +214,7 @@ const dom = {
   aiSettingsToggle: document.getElementById("ai-settings-toggle"),
   aiKeyBox: document.getElementById("ai-key-box"),
   aiApiKeyInput: document.getElementById("ai-api-key-input"),
+  aiModelSelect: document.getElementById("ai-model-select"),
   aiSaveKeyBtn: document.getElementById("ai-save-key-btn"),
   aiClearBtn: document.getElementById("ai-clear-btn"),
   aiCloseBtn: document.getElementById("ai-close-btn"),
@@ -390,15 +393,18 @@ function initAiTutorWelcome() {
   const lesson = lessons[state.currentIndex];
   appendAiMessage(
     "bot",
-    `Olá! Sou seu Tutor de Matemática do AVA. Estou acompanhando o assunto **${lesson.title.split(":")[0]}**. Como posso ajudar?`
+    `Olá! Sou seu Tutor de Matemática do AVA (${state.geminiModel}). Estou acompanhando o assunto **${lesson.title.split(":")[0]}**. Como posso ajudar?`
   );
   if (!state.geminiKey) {
+    dom.aiApiKeyInput.value = "";
+    dom.aiModelSelect.value = state.geminiModel;
     dom.aiKeyBox.hidden = false;
   }
 }
 
 async function askAiTutor(userQuestion) {
   if (!state.geminiKey) {
+    dom.aiModelSelect.value = state.geminiModel;
     dom.aiKeyBox.hidden = false;
     appendAiMessage("bot", "Para ativar as respostas da IA, cole sua **Chave da Gemini API** no campo acima e clique em **Salvar**.");
     return;
@@ -428,7 +434,7 @@ Diretrizes pedagógicas:
 
   try {
     const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.geminiKey)}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(state.geminiModel)}:generateContent?key=${encodeURIComponent(state.geminiKey)}`,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -450,7 +456,7 @@ Diretrizes pedagógicas:
     state.aiHistory.push({ role: "model", parts: [{ text: reply }] });
   } catch (err) {
     loadingBubble.classList.remove("ai-msg--loading");
-    loadingBubble.innerHTML = `<strong>Erro ao conectar com o Tutor IA:</strong> ${formatAiText(err.message)}. Verifique sua chave de API no ícone de chave acima.`;
+    loadingBubble.innerHTML = `<strong>Erro ao conectar com o Tutor IA (${state.geminiModel}):</strong> ${formatAiText(err.message)}. Você pode trocar o modelo (ex.: <strong>gemini-2.5-flash-lite</strong>) ou verificar sua chave no ícone de chave acima.`;
     state.aiHistory.pop();
   } finally {
     dom.aiSendBtn.disabled = false;
@@ -474,15 +480,23 @@ dom.aiSettingsToggle.addEventListener("click", () => {
   dom.aiKeyBox.hidden = !dom.aiKeyBox.hidden;
   if (!dom.aiKeyBox.hidden) {
     dom.aiApiKeyInput.value = state.geminiKey;
+    dom.aiModelSelect.value = state.geminiModel;
     dom.aiApiKeyInput.focus();
   }
 });
 
 dom.aiSaveKeyBtn.addEventListener("click", () => {
   state.geminiKey = dom.aiApiKeyInput.value.trim();
+  state.geminiModel = dom.aiModelSelect.value;
   localStorage.setItem(STORAGE_KEYS.GEMINI_KEY, state.geminiKey);
+  localStorage.setItem(STORAGE_KEYS.GEMINI_MODEL, state.geminiModel);
   dom.aiKeyBox.hidden = true;
-  appendAiMessage("bot", state.geminiKey ? "Chave de API salva com sucesso! Pode enviar sua dúvida." : "Chave removida.");
+  appendAiMessage(
+    "bot",
+    state.geminiKey
+      ? `Configuração salva! Usando o modelo **${state.geminiModel}**. Pode enviar sua dúvida.`
+      : "Chave removida."
+  );
 });
 
 dom.aiClearBtn.addEventListener("click", () => {
