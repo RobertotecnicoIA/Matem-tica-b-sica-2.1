@@ -12,7 +12,6 @@
   --ava-text: #2c353d;
   --ava-muted: #64748b;
   --ava-border: #dce1e7;
-  --ava-a11y-blue: #004b93;       /* Botões flutuantes da direita */
   --success-bg: #dcfce7;
   --success-text: #166534;
   --error-bg: #fee2e2;
@@ -895,96 +894,12 @@ body {
 .ava-btn[hidden] { display: none; }
 
 /* =========================================
-6. BOTÕES FLUTUANTES DE ACESSIBILIDADE & VLIBRAS
+6. BOTÃO OFICIAL DE ACESSIBILIDADE VLIBRAS (GOV.BR)
    ========================================= */
-.a11y-dock {
-  position: fixed;
-  right: 0;
-  top: 40%;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  z-index: 60;
-}
-
-.a11y-dock__btn {
-  width: 44px;
-  height: 44px;
-  background: var(--ava-a11y-blue);
-  color: #fff;
-  border: none;
-  border-radius: 8px 0 0 8px;
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-  box-shadow: -2px 3px 8px rgba(0, 0, 0, 0.2);
-  transition: transform 0.15s, background 0.15s;
-}
-
-.a11y-dock__btn:hover {
-  background: #0066cc;
-  transform: translateX(-3px);
-}
-
-/* Botão oficial VLibras alinhado logo abaixo do dock de acessibilidade */
 [vw-access-button] {
-  top: calc(40% + 96px) !important;
+  top: 45% !important;
   right: 0 !important;
   z-index: 60 !important;
-}
-
-.assistant-widget {
-  position: fixed;
-  right: 54px;
-  top: 38%;
-  width: 240px;
-  background: var(--ava-surface);
-  border: 1px solid var(--ava-border);
-  border-radius: 8px;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.18);
-  z-index: 65;
-  overflow: hidden;
-}
-
-.assistant-widget__header {
-  background: var(--ava-a11y-blue);
-  color: #fff;
-  padding: 8px 12px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 0.82rem;
-  font-weight: 700;
-}
-
-.assistant-widget__header button {
-  background: none;
-  border: none;
-  color: #fff;
-  cursor: pointer;
-  font-size: 0.9rem;
-}
-
-.assistant-widget__body {
-  padding: 12px;
-  font-size: 0.82rem;
-}
-
-.assistant-widget__actions {
-  display: flex;
-  gap: 6px;
-  margin-top: 10px;
-}
-
-.assistant-widget__actions button {
-  flex: 1;
-  padding: 6px;
-  border: 1px solid var(--ava-border);
-  background: var(--ava-bg);
-  color: var(--ava-text);
-  border-radius: 4px;
-  font-weight: 700;
-  cursor: pointer;
 }
 
 /* =========================================

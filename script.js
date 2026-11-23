@@ -165,8 +165,7 @@ const state = {
   geminiModel: localStorage.getItem(STORAGE_KEYS.GEMINI_MODEL) || "gemini-3.8-flash",
   aiHistory: [],
   currentExercise: null,
-  exerciseSolved: false,
-  fontScale: 1
+  exerciseSolved: false
 };
 
 const dom = {
@@ -204,10 +203,6 @@ const dom = {
   certCode: document.getElementById("cert-code"),
   printCertBtn: document.getElementById("print-cert-btn"),
   closeModalBtn: document.getElementById("close-modal-btn"),
-  contrastBtn: document.getElementById("a11y-contrast-btn"),
-  readerBtn: document.getElementById("a11y-reader-btn"),
-  assistantWidget: document.getElementById("assistant-widget"),
-  closeAssistantBtn: document.getElementById("close-assistant-btn"),
   aiFab: document.getElementById("ai-tutor-fab"),
   aiPanel: document.getElementById("ai-tutor-panel"),
   aiContextBadge: document.getElementById("ai-context-badge"),
@@ -243,37 +238,6 @@ dom.wrapper.addEventListener("click", (e) => {
   if (mobileQuery.matches && e.target === dom.wrapper) {
     closeMobileSidebar();
   }
-});
-
-/* Acessibilidade (Alto Contraste / Tema Escuro + Tamanho de Fonte) */
-dom.contrastBtn.addEventListener("click", () => {
-  const isDark = document.documentElement.getAttribute("data-theme") === "dark";
-  const nextTheme = isDark ? "light" : "dark";
-  document.documentElement.setAttribute("data-theme", nextTheme);
-  localStorage.setItem(STORAGE_KEYS.THEME, nextTheme);
-});
-
-dom.readerBtn.addEventListener("click", () => {
-  dom.assistantWidget.hidden = !dom.assistantWidget.hidden;
-});
-
-dom.closeAssistantBtn.addEventListener("click", () => {
-  dom.assistantWidget.hidden = true;
-});
-
-document.getElementById("font-increase").addEventListener("click", () => {
-  state.fontScale = Math.min(1.25, +(state.fontScale + 0.05).toFixed(2));
-  document.documentElement.style.setProperty("--font-scale", state.fontScale);
-});
-
-document.getElementById("font-decrease").addEventListener("click", () => {
-  state.fontScale = Math.max(0.85, +(state.fontScale - 0.05).toFixed(2));
-  document.documentElement.style.setProperty("--font-scale", state.fontScale);
-});
-
-document.getElementById("font-reset").addEventListener("click", () => {
-  state.fontScale = 1;
-  document.documentElement.style.setProperty("--font-scale", 1);
 });
 
 /* Atalhos do Menu Lateral */
