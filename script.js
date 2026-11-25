@@ -1,9 +1,13 @@
 const STORAGE_KEYS = {
-  COMPLETED: "ava_mat_basica_done_v1",
-  STREAK: "ava_mat_basica_streak_v1",
-  THEME: "ava_mat_basica_theme_v1",
-  STUDENT_NAME: "ava_mat_basica_student_v1",
-  CERT_CODE: "ava_mat_basica_cert_code_v1"
+  USERS: "ava_mat_basica_users_v1",
+  SESSION: "ava_mat_basica_session_v1",
+  THEME: "ava_mat_basica_theme_v1"
+};
+
+const DEFAULT_USER = {
+  name: "Aluno Padrão AVA",
+  email: "aluno@ava.edu.br",
+  password: "123456"
 };
 
 const lessons = [
@@ -153,18 +157,35 @@ const lessons = [
 ];
 
 const state = {
+  currentUser: null,
   currentIndex: 0,
   filteredIndices: lessons.map((_, i) => i),
-  completedIds: new Set(JSON.parse(localStorage.getItem(STORAGE_KEYS.COMPLETED) || "[]")),
-  streak: Number(localStorage.getItem(STORAGE_KEYS.STREAK) || 0),
-  studentName: localStorage.getItem(STORAGE_KEYS.STUDENT_NAME) || "",
-  certCode: localStorage.getItem(STORAGE_KEYS.CERT_CODE) || "",
+  completedIds: new Set(),
+  streak: 0,
+  studentName: "",
+  certCode: "",
   aiHistory: [],
   currentExercise: null,
   exerciseSolved: false
 };
 
 const dom = {
+  authScreen: document.getElementById("auth-screen"),
+  avaApp: document.getElementById("ava-app"),
+  tabLoginBtn: document.getElementById("tab-login-btn"),
+  tabRegisterBtn: document.getElementById("tab-register-btn"),
+  loginForm: document.getElementById("login-form"),
+  loginEmail: document.getElementById("login-email"),
+  loginPassword: document.getElementById("login-password"),
+  loginFeedback: document.getElementById("login-feedback"),
+  fillDefaultBtn: document.getElementById("fill-default-btn"),
+  registerForm: document.getElementById("register-form"),
+  regName: document.getElementById("reg-name"),
+  regEmail: document.getElementById("reg-email"),
+  regPassword: document.getElementById("reg-password"),
+  registerFeedback: document.getElementById("register-feedback"),
+  topbarUserName: document.getElementById("topbar-user-name"),
+  logoutBtn: document.getElementById("logout-btn"),
   wrapper: document.getElementById("ava-wrapper"),
   sidebarToggle: document.getElementById("sidebar-toggle"),
   lessonList: document.getElementById("lesson-list"),
@@ -209,6 +230,141 @@ const dom = {
   aiInput: document.getElementById("ai-input"),
   aiSendBtn: document.getElementById("ai-send-btn")
 };
+
+/* =========================================
+   AUTENTICAÇÃO LOCAL (LOGIN, CADASTRO E SESSÃO)
+   ========================================= */
+function getUsers() {
+  const stored = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS) || "[]");
+  const hasDefault = stored.some(u => u.email.toLowerCase() === DEFAULT_USER.email);
+  if (!hasDefault) {
+    stored.unshift({ ...DEFAULT_USER });
+    localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(stored));
+  }
+  return stored;
+}
+
+function getUserDataKey(email) {
+  return `ava_mat_data_${email.toLowerCase()}`;
+}
+
+function loadUserProgress(user) {
+  const saved = JSON.parse(localStorage.getItem(getUserDataKey(user.email)) || "{}");
+  state.currentUser = user;
+  state.currentIndex = 0;
+  state.filteredIndices = lessons.map((_, i) => i);
+  state.completedIds = new Set(saved.completed || []);
+  state.streak = Number(saved.streak || 0);
+  state.studentName = saved.studentName || user.name;
+  state.certCode = saved.certCode || "";
+  state.aiHistory = [];
+
+  dom.topbarUserName.textContent = state.studentName.split(" ")[0];
+  dom.aiMessages.innerHTML = "";
+}
+
+function saveState() {
+  if (!state.currentUser) return;
+  localStorage.setItem(
+    getUserDataKey(state.currentUser.email),
+    JSON.stringify({
+      completed: [...state.completedIds],
+      streak: state.streak,
+      studentName: state.studentName,
+      certCode: state.certCode
+    })
+  );
+}
+
+function enterAva(user) {
+  localStorage.setItem(STORAGE_KEYS.SESSION, user.email);
+  loadUserProgress(user);
+  dom.authScreen.hidden = true;
+  dom.avaApp.hidden = false;
+  updateProgressUI();
+  renderSidebar();
+  renderLesson();
+}
+
+function logoutAva() {
+  localStorage.removeItem(STORAGE_KEYS.SESSION);
+  state.currentUser = null;
+  dom.aiPanel.hidden = true;
+  dom.avaApp.hidden = true;
+  dom.authScreen.hidden = false;
+  dom.loginFeedback.className = "ava-feedback";
+  dom.registerFeedback.className = "ava-feedback";
+  dom.loginPassword.value = "";
+}
+
+/* Alternância entre Abas Entrar / Cadastrar */
+dom.tabLoginBtn.addEventListener("click", () => {
+  dom.tabLoginBtn.classList.add("auth-tab--active");
+  dom.tabRegisterBtn.classList.remove("auth-tab--active");
+  dom.loginForm.hidden = false;
+  dom.registerForm.hidden = true;
+  dom.registerFeedback.className = "ava-feedback";
+});
+
+dom.tabRegisterBtn.addEventListener("click", () => {
+  dom.tabRegisterBtn.classList.add("auth-tab--active");
+  dom.tabLoginBtn.classList.remove("auth-tab--active");
+  dom.registerForm.hidden = false;
+  dom.loginForm.hidden = true;
+  dom.loginFeedback.className = "ava-feedback";
+});
+
+dom.fillDefaultBtn.addEventListener("click", () => {
+  dom.loginEmail.value = DEFAULT_USER.email;
+  dom.loginPassword.value = DEFAULT_USER.password;
+});
+
+dom.loginForm.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const email = dom.loginEmail.value.trim().toLowerCase();
+  const password = dom.loginPassword.value;
+  const users = getUsers();
+  const found = users.find(u => u.email.toLowerCase() === email && u.password === password);
+
+  if (!found) {
+    dom.loginFeedback.className = "ava-feedback ava-feedback--err";
+    dom.loginFeedback.textContent = "E-mail ou senha inválidos. Verifique os dados ou use o acesso padrão.";
+    return;
+  }
+
+  dom.loginFeedback.className = "ava-feedback";
+  enterAva(found);
+});
+
+dom.registerForm.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const name = dom.regName.value.trim();
+  const email = dom.regEmail.value.trim().toLowerCase();
+  const password = dom.regPassword.value;
+
+  if (!name || !email || password.length < 4) {
+    dom.registerFeedback.className = "ava-feedback ava-feedback--err";
+    dom.registerFeedback.textContent = "Preencha todos os campos corretamente (senha mínima de 4 caracteres).";
+    return;
+  }
+
+  const users = getUsers();
+  if (users.some(u => u.email.toLowerCase() === email)) {
+    dom.registerFeedback.className = "ava-feedback ava-feedback--err";
+    dom.registerFeedback.textContent = "Este e-mail já está cadastrado. Acesse pela aba Entrar.";
+    return;
+  }
+
+  const newUser = { name, email, password };
+  users.push(newUser);
+  localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users));
+
+  dom.registerForm.reset();
+  dom.registerFeedback.className = "ava-feedback";
+  enterAva(newUser);
+});
+
+dom.logoutBtn.addEventListener("click", logoutAva);
 
 /* Menu Lateral Retrátil (Botão Hambúrguer - Desktop e Mobile) */
 const mobileQuery = window.matchMedia("(max-width: 860px)");
@@ -348,7 +504,7 @@ function initAiTutorWelcome() {
   const lesson = lessons[state.currentIndex];
   appendAiMessage(
     "bot",
-    `Olá! Sou seu Tutor de Matemática do AVA. Estou acompanhando o assunto **${lesson.title.split(":")[0]}**. Como posso ajudar?`
+    `Olá, **${state.studentName.split(" ")[0]}**! Sou seu Tutor de Matemática do AVA. Estou acompanhando o assunto **${lesson.title.split(":")[0]}**. Como posso ajudar?`
   );
 }
 
@@ -357,7 +513,7 @@ async function askAiTutor(userQuestion) {
   const exercisePrompt = state.currentExercise ? state.currentExercise.prompt : "Nenhum";
   const systemPrompt = `
 Você é o Tutor Virtual de Matemática Básica do AVA (Ambiente Virtual de Aprendizagem).
-Contexto atual da tela do estudante:
+Contexto atual da tela do estudante (${state.studentName}):
 - Assunto ativo: ${lesson.title} (${lesson.tag})
 - Objetivo do módulo: ${lesson.lead}
 - Questão do quiz do módulo: ${lesson.quiz.question}
@@ -470,7 +626,7 @@ function renderCertificateSyllabus() {
 function openCertificateModal() {
   if (!state.certCode) {
     state.certCode = generateValidationCode();
-    localStorage.setItem(STORAGE_KEYS.CERT_CODE, state.certCode);
+    saveState();
   }
   const today = new Date().toLocaleDateString("pt-BR", {
     day: "2-digit",
@@ -492,7 +648,8 @@ function applyStudentName() {
   const name = dom.studentNameInput.value.trim();
   const displayName = name || "Estudante do AVA";
   state.studentName = name;
-  localStorage.setItem(STORAGE_KEYS.STUDENT_NAME, name);
+  dom.topbarUserName.textContent = displayName.split(" ")[0];
+  saveState();
   dom.certStudentName.textContent = displayName;
   document.getElementById("cert-student-name-back").textContent = displayName;
 }
@@ -572,11 +729,6 @@ function renderLesson() {
   generateAndRenderExercise(false);
 }
 
-function saveState() {
-  localStorage.setItem(STORAGE_KEYS.COMPLETED, JSON.stringify([...state.completedIds]));
-  localStorage.setItem(STORAGE_KEYS.STREAK, String(state.streak));
-}
-
 function updateProgressUI() {
   const total = lessons.length;
   const done = state.completedIds.size;
@@ -643,7 +795,6 @@ dom.resetBtn.addEventListener("click", () => {
   state.completedIds.clear();
   state.streak = 0;
   state.certCode = "";
-  localStorage.removeItem(STORAGE_KEYS.CERT_CODE);
   saveState();
   updateProgressUI();
   renderSidebar();
@@ -651,9 +802,19 @@ dom.resetBtn.addEventListener("click", () => {
 
 dom.closeModalBtn.addEventListener("click", () => dom.modal.close());
 
-/* Inicialização */
+/* Inicialização e Verificação de Sessão Ativa */
 const savedTheme = localStorage.getItem(STORAGE_KEYS.THEME);
 if (savedTheme) document.documentElement.setAttribute("data-theme", savedTheme);
-updateProgressUI();
-renderSidebar();
-renderLesson();
+
+const users = getUsers();
+const activeSessionEmail = localStorage.getItem(STORAGE_KEYS.SESSION);
+const loggedUser = activeSessionEmail
+  ? users.find(u => u.email.toLowerCase() === activeSessionEmail.toLowerCase())
+  : null;
+
+if (loggedUser) {
+  enterAva(loggedUser);
+} else {
+  dom.authScreen.hidden = false;
+  dom.avaApp.hidden = true;
+}

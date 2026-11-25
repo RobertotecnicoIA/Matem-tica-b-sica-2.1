@@ -56,6 +56,139 @@ body {
 .math-font { font-family: var(--font-mono); }
 
 /* =========================================
+0. TELA DE AUTENTICAÇÃO (LOGIN E CADASTRO)
+   ========================================= */
+.auth-screen {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: linear-gradient(135deg, #005b82 0%, #0099cc 100%);
+}
+
+.auth-screen[hidden],
+#ava-app[hidden] {
+  display: none;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 420px;
+  background: var(--ava-surface);
+  color: var(--ava-text);
+  border-radius: 12px;
+  padding: 28px 30px;
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
+}
+
+.auth-card__brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  background: var(--ava-bg);
+  padding: 4px;
+  border-radius: 8px;
+  margin-bottom: 18px;
+}
+
+.auth-tab {
+  padding: 8px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ava-muted);
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.auth-tab--active {
+  background: var(--ava-surface);
+  color: var(--ava-primary-dark);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.auth-form[hidden] {
+  display: none;
+}
+
+.auth-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.auth-field label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ava-text);
+}
+
+.auth-field input {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--ava-border);
+  background: var(--ava-bg);
+  color: var(--ava-text);
+  font-family: inherit;
+  font-size: 0.92rem;
+}
+
+.auth-field input:focus {
+  outline: none;
+  border-color: var(--ava-primary);
+  background: var(--ava-surface);
+}
+
+.auth-submit {
+  width: 100%;
+  justify-content: center;
+  padding: 11px 16px;
+  font-size: 0.94rem;
+}
+
+.auth-demo-box {
+  margin-top: 4px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: #f0f9ff;
+  border: 1px dashed #7dd3fc;
+  font-size: 0.78rem;
+  color: #0c4a6e;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.auth-link-btn {
+  align-self: flex-start;
+  background: none;
+  border: none;
+  color: #0077b6;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* =========================================
 1. BARRA SUPERIOR (TOPBAR)
    ========================================= */
 .ava-topbar {
@@ -109,6 +242,7 @@ body {
   display: grid;
   place-items: center;
   font-size: 1.2rem;
+  flex-shrink: 0;
 }
 
 .ava-brand__info {
@@ -180,7 +314,7 @@ body {
 .ava-topbar__right {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
 }
 
 .ava-streak {
@@ -196,26 +330,6 @@ body {
 }
 
 .ava-streak svg { width: 16px; height: 16px; fill: currentColor; }
-
-.ava-icon-btn {
-  background: none;
-  border: none;
-  color: var(--ava-muted);
-  cursor: pointer;
-  position: relative;
-  display: grid;
-  place-items: center;
-}
-
-.ava-badge-dot {
-  position: absolute;
-  top: 1px;
-  right: 1px;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #ef4444;
-}
 
 .ava-user-profile {
   display: flex;
@@ -233,6 +347,16 @@ body {
   place-items: center;
 }
 
+.ava-user-name {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ava-text);
+  max-width: 130px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .ava-user-progress {
   font-size: 0.82rem;
   font-weight: 700;
@@ -241,6 +365,31 @@ body {
 
 [data-theme="dark"] .ava-user-progress {
   color: #38bdf8;
+}
+
+.ava-logout-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--ava-border);
+  background: var(--ava-bg);
+  color: var(--ava-text);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ava-logout-btn:hover {
+  border-color: #ef4444;
+  color: #dc2626;
+}
+
+.ava-logout-btn svg {
+  width: 14px;
+  height: 14px;
 }
 
 /* =========================================
@@ -788,10 +937,10 @@ body {
 }
 
 .ava-feedback {
-  margin-top: 14px;
-  padding: 12px 14px;
+  margin-top: 4px;
+  padding: 10px 12px;
   border-radius: 6px;
-  font-size: 0.92rem;
+  font-size: 0.88rem;
   display: none;
 }
 
@@ -1018,54 +1167,6 @@ body {
 .ai-panel__header-actions svg {
   width: 15px;
   height: 15px;
-}
-
-.ai-key-box {
-  background: var(--ava-bg);
-  border-bottom: 1px solid var(--ava-border);
-  padding: 10px 12px;
-  font-size: 0.76rem;
-}
-
-.ai-key-box[hidden] {
-  display: none;
-}
-
-.ai-key-box label {
-  display: block;
-  font-weight: 700;
-  margin-bottom: 4px;
-}
-
-.ai-key-box__row {
-  display: flex;
-  gap: 6px;
-  margin-bottom: 4px;
-}
-
-.ai-key-box__row input {
-  flex: 1;
-  padding: 6px 8px;
-  border-radius: 5px;
-  border: 1px solid var(--ava-border);
-  background: var(--ava-surface);
-  color: var(--ava-text);
-  font-size: 0.8rem;
-}
-
-.ai-key-box__row button {
-  padding: 6px 10px;
-  border-radius: 5px;
-  border: none;
-  background: var(--ava-primary);
-  color: #fff;
-  font-weight: 700;
-  font-size: 0.78rem;
-  cursor: pointer;
-}
-
-.ai-key-box small {
-  color: var(--ava-muted);
 }
 
 .ai-messages {
@@ -1413,6 +1514,7 @@ body {
     z-index: 40;
   }
 
+  .ava-user-name,
   .ava-banner__illustration { display: none; }
   .ava-main { padding: 64px 16px 24px; }
   .cert-sheet { aspect-ratio: auto; }
