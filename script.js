@@ -323,7 +323,7 @@ function generateAndRenderExercise(focus = false) {
 }
 
 /* =========================================
-   AGENTE TUTOR DE IA (GEMINI VIA NETLIFY PROXY)
+   AGENTE TUTOR DE IA (POLLINATIONS.AI — SEM CHAVE)
    ========================================= */
 function formatAiText(text) {
   return text
@@ -370,33 +370,39 @@ Diretrizes pedagógicas:
   `.trim();
 
   appendAiMessage("user", userQuestion);
-  state.aiHistory.push({ role: "user", parts: [{ text: userQuestion }] });
+  state.aiHistory.push({ role: "user", content: userQuestion });
 
   const loadingBubble = appendAiMessage("bot", "Analisando sua dúvida...", true);
   dom.aiSendBtn.disabled = true;
 
   try {
-    const response = await fetch("/.netlify/functions/tutor", {
+    const response = await fetch("https://text.pollinations.ai/openai", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        systemPrompt,
-        contents: state.aiHistory.slice(-8)
+        model: "openai",
+        messages: [
+          { role: "system", content: systemPrompt },
+          ...state.aiHistory.slice(-8)
+        ],
+        temperature: 0.4,
+        seed: Math.floor(Math.random() * 100000)
       })
     });
 
-    const data = await response.json();
     if (!response.ok) {
-      throw new Error(data.error?.message || `Erro HTTP ${response.status}`);
+      throw new Error(`Erro HTTP ${response.status}`);
     }
 
-    const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || "Não consegui formular uma resposta agora.";
+    const data = await response.json();
+    const reply = data.choices?.[0]?.message?.content?.trim() || "Não consegui formular uma resposta agora.";
+
     loadingBubble.classList.remove("ai-msg--loading");
     loadingBubble.innerHTML = formatAiText(reply);
-    state.aiHistory.push({ role: "model", parts: [{ text: reply }] });
+    state.aiHistory.push({ role: "assistant", content: reply });
   } catch (err) {
     loadingBubble.classList.remove("ai-msg--loading");
-    loadingBubble.innerHTML = `<strong>Não foi possível responder agora:</strong> ${formatAiText(err.message)}. Tente novamente em instantes.`;
+    loadingBubble.innerHTML = `<strong>Serviço temporariamente ocupado:</strong> ${formatAiText(err.message)}. Aguarde alguns segundos e tente novamente.`;
     state.aiHistory.pop();
   } finally {
     dom.aiSendBtn.disabled = false;
