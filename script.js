@@ -7,7 +7,7 @@ const STORAGE_KEYS = {
 const DEFAULT_USER = {
   name: "Aluno Padrão AVA",
   email: "aluno@ava.edu.br",
-  password: "123456"
+  password: "1234567"
 };
 
 const lessons = [
